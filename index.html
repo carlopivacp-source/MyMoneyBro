@@ -677,6 +677,18 @@ body.mon .grphw{position:sticky;top:var(--mh,0px)}body.mon .hmon{position:sticky
 .thp.p-cat{background:#f2bfd8}.thp.p-cat i{border-radius:6px}.thp.p-cat i:nth-child(1){background:#f7a75e}.thp.p-cat i:nth-child(2){background:#f07b7b}.thp.p-cat i:nth-child(3){background:#5cc68b}.thp.p-cat i:nth-child(4){background:#ffdcb5}.thp.p-cat i:nth-child(5){background:#ffcaca}.thp.p-cat i:nth-child(6){background:#c9f2d4}
 .thk .thx{width:100%;margin-top:12px}
 </style>
+<style id="prima-configurazione">
+/* configurazione guidata al primo avvio */
+.gate{position:fixed;inset:0;z-index:45;overflow:auto;background:var(--pg,var(--bg));color:var(--tx);display:flex;padding:calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom))}
+.gtb{width:100%;max-width:400px;margin:auto}.gtb .logo{display:block;text-align:center;margin-bottom:6px}.gtb h2{font-size:21px;font-weight:900;margin:0;text-align:center}.gts{text-align:center;font-size:15px;margin:6px 0 16px;color:var(--mu)}
+.gtc{background:var(--card);border:1px solid var(--bd);border-radius:24px;padding:16px}.gtc label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}.gtc form>label:first-child{margin-top:0}
+.gtc .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:50px}.gtc form .btn{margin-top:14px}.gbt{background:#fff!important;color:#1f1f1f!important;border:1px solid #8a8f98!important}
+.glk{display:block;width:100%;min-height:44px;margin-top:6px;background:none;border:0;color:var(--tx);font:inherit;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.gms{font-size:15px;font-weight:700;margin-top:12px;text-align:center}.gms:empty{display:none}.gms.e{color:var(--r)}.gate.w{pointer-events:none}.gate.w .gtc{opacity:.6}
+:root:not(.cat) .gtb>.logo,:root:not(.cat) .gtb>h2,:root:not(.cat) .gtb>.glk{color:#fff}:root:not(.cat) .gtb>.gts{color:rgba(255,255,255,.8)}.cat .gtb>.gts{color:#5a2a48}
+#w-ruolo{min-height:48px;font-weight:700}
+.wzf{position:sticky;bottom:0;margin-top:14px;z-index:2}.wzf .btn{min-height:50px}#wz{padding-top:calc(34px + env(safe-area-inset-top))}.wzf .gms{background:var(--card);border:1px solid var(--r);box-shadow:0 4px 14px rgba(0,0,0,.3);border-radius:14px;padding:8px 10px;margin:0 0 8px}
+</style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -814,20 +826,22 @@ function applyCloud(docs){
   var cloud={};docs.forEach(function(d){var id=d.id||(d.ref&&d.ref.id),x=d.data&&d.data();if(id&&x&&typeof x.json==='string')cloud[id]=x.json});
   var first=localStorage.getItem(KEY+'-synced')!=='1';
   if(first&&LAST){for(var k in LAST)if(!(k in cloud)&&(k!=='cfg'||!('cfg' in cloud)))DIRTY[k]=1;try{localStorage.setItem(KEY+'-synced','1')}catch(e){}putDirty()}
+  // configurazione fatta qui prima di collegarsi: vale solo se online non c'è già quella di chi usa l'app
+  if(first&&S.cfg.su&&cloud.cfg){var oc=null;try{oc=JSON.parse(cloud.cfg)}catch(e){}if(cfgNew(oc)&&!Object.keys(cloud).some(function(x){return x.indexOf('j_')===0}))DIRTY.cfg=1;else delete DIRTY.cfg;putDirty()}
   var m={};for(k in cloud)m[k]=cloud[k];
   for(k in DIRTY){if(LAST&&k in LAST)m[k]=LAST[k];else delete m[k]}
   var jobs=[],cfg=S.cfg;
   for(k in m){try{if(k==='cfg')cfg=JSON.parse(m[k]);else if(k.indexOf('j_')===0)jobs.push(norm(JSON.parse(m[k])))}catch(e){}}
   S.jobs=jobs;S.cfg=cfg;fixCfg();
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-  LAST=keyMap();CL.ready=true;var mx=migX();if(purgeDemo()||mx)save();render();flush()}
+  LAST=keyMap();CL.ready=true;var mx=migX();if(purgeDemo()||mx)save();render();flush();wzGo()}
 function startSync(){
-  if(!window.claude||!claude.use){setSt('I tuoi dati sono salvati solo su questo telefono. Ogni tanto salva una copia di sicurezza qui sotto.');return}
+  if(!window.claude||!claude.use){setSt('I tuoi dati sono salvati solo su questo telefono. Ogni tanto salva una copia di sicurezza qui sotto.');wzLoc();return}
   Promise.all([claude.use('user'),claude.use('db')]).then(function(r){
     var u=r[0],db=r[1];
-    if(!u||!db){setSt('Sincronizzazione non disponibile: accedi a claude.ai. Intanto i dati restano su questo dispositivo.');return}
+    if(!u||!db){setSt('Sincronizzazione non disponibile: accedi a claude.ai. Intanto i dati restano su questo dispositivo.');wzLoc();return}
     return u.id().then(function(id){
-      if(!id){setSt('Sincronizzazione non disponibile: accedi a claude.ai.');return}
+      if(!id){setSt('Sincronizzazione non disponibile: accedi a claude.ai.');wzLoc();return}
       CL.col=db.collection('data/users/'+id);
       var tm=setTimeout(function(){if(!CL.ready)setSt('Il collegamento è lento: riprovo da solo. I dati restano sul dispositivo.')},10000);
       CL.col.onSnapshot(function(snap){if(snap.metadata&&snap.metadata.fromCache&&!CL.ready)return;clearTimeout(tm);applyCloud(snap.docs||[])},
@@ -874,6 +888,10 @@ function tot(j){var a=+j.importo||0;return (S.cfg.subApmal&&j.tipo==='c')?a-a*S.
 function tname(t){return {f:'Fattura',c:'Fattura + collocamento',s:'Collocamento'}[t]||'Fattura'}
 function stl(tipo){return tipo==='s'?['Da pagare','','Pagati']:['Da emettere','Da pagare','Pagati']}
 function rd(name,opts,val){return opts.map(function(o){return '<label class="rd"><input type="radio" name="'+name+'" value="'+o[0]+'"'+(o[0]===val?' checked':'')+'><span>'+o[1]+'</span></label>'}).join('')}
+// ruolo predefinito (Impostazioni e primo avvio): un solo elenco diviso in Video e Foto
+function roleOpts(sel,np){var V=MYR.map(function(r){return [r[1],r[0]]}),F=['f_fot','f_a1','f_a2','f_a3','f_dig'].map(function(k){return [k,role(k).n]});
+  if(sel&&sel!=='altro'&&!V.concat(F).some(function(r){return r[0]===sel}))V.push([sel,role(sel).n]);V.push(['altro',np?'Altro':'Altro (prezzo a mano)']);
+  return [['Video',V],['Foto',F]].map(function(g){return '<optgroup label="'+g[0]+'">'+g[1].map(function(r){return '<option value="'+esc(r[0])+'"'+(r[0]===sel?' selected':'')+'>'+esc(r[1])+'</option>'}).join('')+'</optgroup>'}).join('')}
 function roleSelect(id,sel,fo,my){var h='<select id="'+id+'">',g='';
   if(my&&!fo){var inl=MYR.some(function(r){return r[1]===sel});return h+MYR.map(function(r){return '<option value="'+r[1]+'"'+(r[1]===sel?' selected':'')+'>'+esc(r[0])+'</option>'}).join('')+(!inl&&sel&&sel!=='altro'?'<option value="'+esc(sel)+'" selected>'+esc(role(sel).n)+'</option>':'')+'<option value="altro"'+(sel==='altro'?' selected':'')+'>Altro (prezzo a mano)</option></select>'}if(fo)return h+FROLES.map(function(r){return '<option value="'+r.id+'"'+(r.id===sel?' selected':'')+'>'+esc(r.n)+'</option>'}).join('')+'</select>';ROLES.forEach(function(r){if(r.g!==g){if(g)h+='</optgroup>';g=r.g;h+='<optgroup label="'+esc(g)+'">'}h+='<option value="'+r.id+'"'+(r.id===sel?' selected':'')+'>'+esc(r.n)+'</option>'});
   return h+'</optgroup><option value="altro"'+(sel==='altro'?' selected':'')+'>Altro (prezzo a mano)</option></select>'}
@@ -976,7 +994,7 @@ function tryClose(){
   var d=document.createElement('div');d.className='cf';d.innerHTML='<div class="cfb"><div class="cft">Hai delle modifiche non salvate</div><div class="mu" style="margin-top:4px">Vuoi salvarle prima di uscire?</div><div class="btns" style="flex-direction:column"><button type="button" class="btn p" data-a="s">Salva</button><button type="button" class="btn d" data-a="x">Esci senza salvare</button><button type="button" class="btn" data-a="c">Continua a modificare</button></div></div>';
   document.body.appendChild(d);
   d.onclick=function(e){var a=e.target.getAttribute('data-a');if(!a&&e.target!==d)return;d.remove();if(a==='s'){var b=$('ok');if(b)b.click()}else if(a==='x')close()}}
-function close(){FD=false;$('ov').classList.remove('on');var sh=$('sheet');sh.style.transform='';sh.style.transition=''}
+function close(){FD=false;$('ov').classList.remove('on');setTimeout(wzTry,0);var sh=$('sheet');sh.style.transform='';sh.style.transition=''}
 $('sheet').addEventListener('click',function(e){var h=e.target.closest('.sec > h3');if(h&&!e.target.closest('input,select,button,textarea')){h.parentNode.classList.toggle('closed');e.stopPropagation()}},true);
 $('sheet').addEventListener('input',function(){FD=true});$('sheet').addEventListener('change',function(){FD=true});
 $('sheet').addEventListener('click',function(e){if(e.target.closest('.addb:not(#pdf1),.x,[data-del],[data-rm]'))FD=true},true);
@@ -1062,7 +1080,7 @@ function form(id,d0){
   var j=S.jobs.filter(function(x){return x.id===id})[0];
   var r0=role(S.cfg.ruolo);
   var m=j?{cliente:j.cliente,prod:j.prod||'',tipo:j.tipo,turno:j.turno,ruolo:j.ruolo||'altro',prezzo:j.prezzo,giorni:JSON.parse(JSON.stringify(j.giorni||[])),stato:j.stato,magg:!!j.magg,maggP:j.maggP!=null?j.maggP:35,nfatt:j.nfatt||'',demiss:j.demiss||'',dpag:j.dpag||'',media:j.media||'',note:[j.descr,j.note].filter(Boolean).join('\n'),crew:JSON.parse(JSON.stringify(j.crew||[])),ext:JSON.parse(JSON.stringify(j.ext||[]))}
-   :{cliente:'',prod:'',tipo:'f',turno:'8',ruolo:r0.id,prezzo:r0.d,giorni:[{d:d0||nextDay(''),notte:false,fest:false,x:[],t:DEFT(),_c:true}],stato:'da',magg:false,maggP:35,nfatt:'',demiss:'',dpag:'',media:'v',note:'',crew:[],ext:[]};
+   :{cliente:'',prod:'',tipo:'f',turno:'8',ruolo:r0.id,prezzo:r0.d,giorni:[{d:d0||nextDay(''),notte:false,fest:false,x:[],t:DEFT(),_c:true}],stato:'da',magg:false,maggP:35,nfatt:'',demiss:'',dpag:'',media:r0.foto?'f':'v',note:'',crew:[],ext:[]};
   var T0=j?'Modifica lavoro':'Nuovo lavoro';
   function ttl(){var c=$('f-cliente').value.trim(),p=$('f-prod').value.trim();$('f-title').textContent=c||p?[c,p].filter(Boolean).join(' · '):T0}
   open('<h2 id="f-title" class="ftitle">'+esc(T0)+'</h2>'
@@ -1139,7 +1157,7 @@ function form(id,d0){
     m.giorni.forEach(function(g){autoOT(g)});rg();upd();return true}
   var sh=$('sheet');
   sh.onchange=function(e){var t=e.target,d=t.dataset;if(t.id==='f-d1'||t.id==='f-d2'){rng(t.id);return}
-    if(t.name==='media'){m.media=t.value;var fo=m.media==='f',rl0=role(m.ruolo);if(fo&&!rl0.foto){m.ruolo='f_fot';m.prezzo=0}else if(!fo&&rl0.foto){m.ruolo=r0.id;m.prezzo=r0.d}
+    if(t.name==='media'){m.media=t.value;var fo=m.media==='f',rl0=role(m.ruolo);if(fo&&!rl0.foto){m.ruolo=r0.foto?r0.id:'f_fot';m.prezzo=0}else if(!fo&&rl0.foto){var rv=r0.foto?role('altro'):r0;m.ruolo=rv.id;m.prezzo=rv.d}
       $('f-prezzo').value=m.prezzo;if(fo)m.giorni.forEach(function(g){g.notte=false;g.fest=false});md();rs();rc();var ok0=xopts(m.ruolo).map(function(o){return o.id});m.giorni.forEach(function(g){g.x=(g.x||[]).filter(function(x){return ok0.indexOf(x.t)>=0});autoOT(g)});rg();upd();return}if(t.name==='tipo'){m.tipo=t.value;rs()}else if(t.id==='f-magg')m.magg=t.checked;else if(t.name==='turno'){m.turno=t.value;autoAll()}else if(t.name==='stato'){m.stato=t.value;if(m.stato==='pa'&&!$('f-dpag').value)$('f-dpag').value=today();if(m.stato!=='da'&&m.tipo!=='s'&&!$('f-dem').value)$('f-dem').value=today()}
     else if(t.id==='f-ruolo'){m.ruolo=t.value;var rl=role(m.ruolo);if(m.ruolo!=='altro'&&!rl.foto&&!rl.man){m.prezzo=rl.d;$('f-prezzo').value=rl.d}
       var ok=xopts(m.ruolo).map(function(o){return o.id});m.giorni.forEach(function(g){g.x=(g.x||[]).filter(function(x){return ok.indexOf(x.t)>=0});autoOT(g)});rg()}
@@ -1396,7 +1414,7 @@ function report(){
 function settings(){
   open('<h2 style="margin:0;font-size:19px">Impostazioni</h2>'
    +'<div class="sec"><h3>Trattenuta collocamento</h3><label style="margin-top:0">Percentuale (%)</label><input id="c-ap" type="number" step="0.01" inputmode="decimal" value="'+S.cfg.apmal+'"><label class="chk"><input type="checkbox" id="c-add"'+(S.cfg.subApmal?' checked':'')+'> Sottrai la trattenuta dal totale (solo con collocamento)</label></div>'
-   +'<div class="sec"><h3>Ruolo predefinito</h3><div class="mu">Viene proposto a ogni nuovo lavoro, con il suo prezzo giornata.</div>'+roleSelect('c-ruolo',S.cfg.ruolo,0,1)+'</div>'
+   +'<div class="sec"><h3>Ruolo predefinito</h3><div class="mu">Viene proposto a ogni nuovo lavoro, con il suo prezzo giornata.</div>'+'<select id="c-ruolo" aria-label="Ruolo predefinito">'+roleOpts(S.cfg.ruolo)+'</select>'+'</div>'
    +'<div class="sec"><h3>Ruolo “Altro”</h3><label style="margin-top:0">Prezzo giornata (€)</label><input id="c-pg" type="number" step="0.01" inputmode="decimal" value="'+(S.cfg.pg||'')+'"><label>Straordinario semplice (€/ora)</label><input id="c-os" type="number" step="0.01" inputmode="decimal" value="'+(S.cfg.os||'')+'"><div class="mu" style="margin-top:4px">Usati solo quando scegli “Altro (prezzo a mano)” come ruolo.</div></div>'
    +'<div class="sec"><h3>I miei extra</h3><div class="mu">Li trovi pronti nella sezione Extra di ogni lavoro, separati dagli straordinari. Se cambi un prezzo, i lavori già salvati restano come sono.</div><div id="otl"></div><button type="button" class="addb" id="addot">+ Aggiungi extra</button></div>'
    +'<div class="sec"><h3>Sincronizzazione</h3><div class="mu" id="syncst"></div></div>'
@@ -1422,6 +1440,31 @@ function settings(){
       // i totali salvati dipendono dalle tariffe: li ricalcolo
       S.jobs.forEach(function(j){var r=calc(j);j.importo=r.imp;j.ore=r.ore});save();close();render()}};
 }
+// ---- configurazione al primo avvio: si chiede solo il ruolo, il resto sta in Impostazioni ----
+// cfg.su = configurazione fatta o saltata. WZR = so già se questa persona ha dati online, quindi posso chiedere.
+var WZR=false;
+function cfgNew(c){c=c||{};return !c.su&&!c.prof&&!(c.ot||[]).length&&!c.pg&&!c.os&&(!c.ruolo||c.ruolo==='capo_aem')&&(c.apmal==null||c.apmal===9.19)&&c.subApmal!==false}
+function wzGo(){WZR=true;wzTry()}
+// niente online (mai collegato da questo telefono): si può configurare subito
+function wzLoc(){var sy='';try{sy=localStorage.getItem(KEY+'-synced')}catch(e){}if(sy!=='1')wzGo()}
+function wzTry(){if(!WZR)return;var w=$('wz'),nw=!S.jobs.length&&cfgNew(S.cfg);
+  if(w){if(!nw)w.remove();return} // nel frattempo sono arrivati i dati di un altro telefono
+  if(!nw){if(!S.cfg.su&&(CL.ready||!window.claude)){S.cfg.su=1;save()}return} // usa già l'app: non chiedo niente
+  if($('ov').classList.contains('on')||document.querySelector('.cf'))return;wz()}
+// solo i ruoli della Troupe più Altro, senza prezzi (scelta di Carletto).
+function wz(){var g=document.createElement('div');g.className='gate';g.id='wz';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-label','Prepara la tua app');
+  g.innerHTML='<div class="gtb"><span class="logo">My<em>Money</em><b>Bro</b></span><h2>Prepara la tua app</h2><p class="gts">Scegli il tuo ruolo e sei pronto a partire.</p><div class="gtc">'
+    +'<label for="w-ruolo" style="margin-top:0">Ruolo</label><select id="w-ruolo"><option value="" selected disabled>Scegli il tuo ruolo</option>'+roleOpts('',1)+'</select></div>'
+    +'<div class="wzf"><div class="gms" id="w-ms" role="status"></div><div class="btns" style="margin:0"><button type="button" class="btn p" id="w-ok">Inizia</button></div></div>'
+    +'<button type="button" class="glk" id="w-no">Salta, lo faccio dopo</button><p class="gts" style="margin:0">Puoi cambiarlo quando vuoi in Impostazioni.</p></div>';
+  document.body.appendChild(g);
+  function ms(t){var m=$('w-ms');m.textContent=t;m.className='gms'+(t?' e':'')}
+  function end(){g.remove();fit()}
+  g.oninput=function(){ms('')};
+  g.onclick=function(e){var b=e.target.closest('button'),ru=$('w-ruolo').value;if(!b)return;
+    if(b.id==='w-ok'&&!ru){ms('Scegli il tuo ruolo per iniziare.');return}
+    if(b.id==='w-ok')S.cfg.ruolo=ru;S.cfg.su=1;save();render();
+    end();if(b.id==='w-ok')mtoast('Tutto pronto!')}}
 document.addEventListener('click',function(e){var t=e.target.closest('#bk-now,#bk-later');if(!t)return;
   if(t.id==='bk-later'){var b=bkGet();b.snz=new Date(Date.now()+7*864e5).toISOString();bkSet(b);render()}else doBackup(function(){})});
 $('add').onclick=function(){form(null)};
