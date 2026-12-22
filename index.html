@@ -734,9 +734,12 @@ function sd(s){var p=s.split('-');return p[2]+'/'+p[1]}
 function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function nextDay(l){var d=l?new Date(l+'T12:00:00'):new Date();if(l)d.setDate(d.getDate()+1);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function fixCfg(){var c=S.cfg=S.cfg||{};if(c.apmal==null)c.apmal=9.19;if(c.subApmal==null)c.subApmal=true;c.ot=c.ot||[];c.pg=c.pg||0;c.os=c.os||0;c.ruolo=c.ruolo||'capo_aem'}
-function role(id){for(var i=0;i<ROLES.length;i++)if(ROLES[i].id===id)return ROLES[i];for(i=0;i<FROLES.length;i++)if(FROLES[i].id===id)return FROLES[i];
+// il mio ruolo nel nuovo lavoro: i ruoli della Troupe, collegati alle tariffe APMAL (Regista e 1 AD: prezzo a mano)
+var CXR=[{g:'Troupe',id:'c_reg',n:'Regista',d:0,ds:0,dd:0,nt:0,ns:0,nd:0,f:0,man:1},{g:'Troupe',id:'c_ad1',n:'1 AD',d:0,ds:0,dd:0,nt:0,ns:0,nd:0,f:0,man:1}];
+var MYR=[['Regista','c_reg'],['1 AD','c_ad1'],['Direttore della Fotografia','dop'],['1 AC','1ac'],['2 AC','2ac'],['Gaffer','capo_ele'],['Elettricista','aiuto_ele'],['Capo macchinista','capo_aem'],['Macchinista','aiuto_aem'],['Fonico','fonico']];
+function role(id){for(var i=0;i<ROLES.length;i++)if(ROLES[i].id===id)return ROLES[i];for(i=0;i<CXR.length;i++)if(CXR[i].id===id)return CXR[i];for(i=0;i<FROLES.length;i++)if(FROLES[i].id===id)return FROLES[i];
   return {id:'altro',n:'Altro (prezzo a mano)',d:S.cfg.pg||0,ds:S.cfg.os||0,dd:0,nt:0,ns:0,nd:0,f:0}}
-function rname(id){return id&&id!=='altro'?role(id).n:''}
+function rname(id){if(!id||id==='altro')return '';for(var i=0;i<MYR.length;i++)if(MYR[i][1]===id)return MYR[i][0];return role(id).n}
 function days(j){return (j.giorni||[]).map(function(g){return g.d}).filter(Boolean).sort()}
 function dl(j){var d=days(j);if(!d.length)return 'Senza data';if(d.length<2)return dt(d[0]);return d.length+' giorni: '+(d.length<=6?d.map(sd).join(', '):sd(d[0])+' … '+sd(d[d.length-1]))+' '+d[d.length-1].slice(0,4)}
 function otf(id){return S.cfg.ot.filter(function(o){return o.id===id})[0]}
@@ -838,7 +841,8 @@ function tot(j){var a=+j.importo||0;return (S.cfg.subApmal&&j.tipo==='c')?a-a*S.
 function tname(t){return {f:'Fattura',c:'Fattura + collocamento',s:'Collocamento'}[t]||'Fattura'}
 function stl(tipo){return tipo==='s'?['Da pagare','','Pagati']:['Da emettere','Da pagare','Pagati']}
 function rd(name,opts,val){return opts.map(function(o){return '<label class="rd"><input type="radio" name="'+name+'" value="'+o[0]+'"'+(o[0]===val?' checked':'')+'><span>'+o[1]+'</span></label>'}).join('')}
-function roleSelect(id,sel,fo){var h='<select id="'+id+'">',g='';if(fo)return h+FROLES.map(function(r){return '<option value="'+r.id+'"'+(r.id===sel?' selected':'')+'>'+esc(r.n)+'</option>'}).join('')+'</select>';ROLES.forEach(function(r){if(r.g!==g){if(g)h+='</optgroup>';g=r.g;h+='<optgroup label="'+esc(g)+'">'}h+='<option value="'+r.id+'"'+(r.id===sel?' selected':'')+'>'+esc(r.n)+'</option>'});
+function roleSelect(id,sel,fo,my){var h='<select id="'+id+'">',g='';
+  if(my&&!fo){var inl=MYR.some(function(r){return r[1]===sel});return h+MYR.map(function(r){return '<option value="'+r[1]+'"'+(r[1]===sel?' selected':'')+'>'+esc(r[0])+'</option>'}).join('')+(!inl&&sel&&sel!=='altro'?'<option value="'+esc(sel)+'" selected>'+esc(role(sel).n)+'</option>':'')+'<option value="altro"'+(sel==='altro'?' selected':'')+'>Altro (prezzo a mano)</option></select>'}if(fo)return h+FROLES.map(function(r){return '<option value="'+r.id+'"'+(r.id===sel?' selected':'')+'>'+esc(r.n)+'</option>'}).join('')+'</select>';ROLES.forEach(function(r){if(r.g!==g){if(g)h+='</optgroup>';g=r.g;h+='<optgroup label="'+esc(g)+'">'}h+='<option value="'+r.id+'"'+(r.id===sel?' selected':'')+'>'+esc(r.n)+'</option>'});
   return h+'</optgroup><option value="altro"'+(sel==='altro'?' selected':'')+'>Altro (prezzo a mano)</option></select>'}
 
 function render(){
@@ -964,7 +968,7 @@ function sumHTML(m){
       h+='<div class="mu rdo">Ore: '+fmt(c.ore)+'</div></div>'});
     if(r.mag)h+='<div><span>Maggiorazione '+fmt(r.mp)+'%</span><span>'+eur(r.mag)+'</span></div>';
     h+='<div class="big"><span>Totale</span><span>'+eur(r.imp)+'</span></div>';
-    if(r.ap&&S.cfg.subApmal)h+='<div><span>Trattenuta APMAL '+String(S.cfg.apmal).replace('.',',')+'%</span><span>− '+eur(r.ap)+'</span></div><div class="big"><span>Totale netto</span><span>'+eur(r.tot)+'</span></div>';
+    if(r.ap&&S.cfg.subApmal)h+='<div><span>Trattenuta collocamento '+String(S.cfg.apmal).replace('.',',')+'%</span><span>− '+eur(r.ap)+'</span></div><div class="big"><span>Totale netto</span><span>'+eur(r.tot)+'</span></div>';
     h+='<div class="mu" style="margin-top:4px">Ore totali: '+fmt(r.ore)+'</div>';
     return h;
 }
@@ -1045,12 +1049,12 @@ function form(id,d0){
       +'<div class="tm">'+[['in','Inizio'],['pi','Inizio pausa'],['pf','Fine pausa'],['wr','Wrap']].map(function(q){return '<div><label>'+q[1]+'</label><input type="time" data-k="tm" data-q="'+q[0]+'" data-i="'+i+'" value="'+esc((g.t||{})[q[0]]||'')+'"></div>'}).join('')+'</div>'
       +(m.media==='f'?'':'<div class="flags"><label><input type="checkbox" data-k="notte" data-i="'+i+'"'+(g.notte?' checked':'')+'> Notturno'+(r.nt?' ('+eur(r.nt)+')':'')+'</label><label><input type="checkbox" data-k="fest" data-i="'+i+'"'+(g.fest?' checked':'')+'> Festivo'+(r.f?' (+'+r.f+'%)':'')+'</label></div>')
       +(g.x||[]).map(function(x,k){return '<div class="drow"><select data-k="t" data-i="'+i+'" data-j="'+k+'" aria-label="Tipo straordinario">'+opts(x.t)+'</select><input type="number" inputmode="numeric" pattern="[0-9]*" step="1" min="0" placeholder="ore" data-k="h" data-i="'+i+'" data-j="'+k+'" value="'+esc(x.h)+'" style="width:76px;flex:none" aria-label="Ore"><button type="button" class="x" data-xe="'+i+'" data-j="'+k+'" aria-label="Rimuovi straordinario">×</button></div>'}).join('')
-      +(has?'<button type="button" class="addb" data-adde="'+i+'">+ Straordinario</button>':'<div class="mu" style="margin-top:6px">Il ruolo non prevede straordinari in tabella.</div>')
+      +(has?'<button type="button" class="addb" data-adde="'+i+'">+ Straordinario</button>':'<div class="mu" style="margin-top:6px">Il ruolo non prevede straordinari.</div>')
       +'<div class="dsub"><span class="dh">Ore totali: '+fmt(c.ore)+'</span><b>'+eur(c.tot)+'</b></div></div>'}).join('')}
   function rs(){var L=stl(m.tipo);if(m.tipo==='s'&&m.stato==='fa')m.stato='da';$('stw').innerHTML=rd('stato',m.tipo==='s'?[['da',L[0]],['pa',L[2]]]:[['da',L[0]],['fa',L[1]],['pa',L[2]]],m.stato);$('mgw').style.display=m.tipo==='f'?'':'none';$('lnf').textContent=m.tipo==='s'?'N. riferimento':'N. fattura'}
-  // Video/Foto: in Foto ruoli propri, solo Fattura, niente notturno/festivo APMAL
+  // Video/Foto: in Foto ruoli propri, solo Fattura, niente notturno/festivo
   function md(){var fo=m.media==='f';if(fo)m.tipo='f';$('tpw').innerHTML=rd('tipo',fo?[['f','Fattura']]:[['f','Fattura'],['c','Fattura + collocamento'],['s','Collocamento']],m.tipo);
-    $('rlw').innerHTML=roleSelect('f-ruolo',m.ruolo,fo);$('lrl').textContent=fo?'Ruolo foto':'Ruolo (tabella APMAL)';$('lpz').textContent=fo?'Prezzo giornata (€)':'Prezzo giornata diurna (€)'}
+    $('rlw').innerHTML=roleSelect('f-ruolo',m.ruolo,fo,1);$('lrl').textContent=fo?'Ruolo foto':'Il mio ruolo';$('lpz').textContent=fo?'Prezzo giornata (€)':'Prezzo giornata diurna (€)'}
   function cur(){return calc(m)}
   // straordinari automatici dagli orari: oltre 8 ore lavorate (8+1) o 9 (9+1), ore intere: l'ora successiva scatta dalla mezz'ora compresa (es. 8+1: 8h30 = 1 h, 9h30 = 2 h)
   function autoOT(g){var w=worked(g),i=-1;(g.x||[]).forEach(function(x,k){if(x.a)i=k});g.x=g.x||[];
@@ -1098,7 +1102,7 @@ function form(id,d0){
   sh.onchange=function(e){var t=e.target,d=t.dataset;if(t.id==='f-d1'||t.id==='f-d2'){rng(t.id);return}
     if(t.name==='media'){m.media=t.value;var fo=m.media==='f',rl0=role(m.ruolo);if(fo&&!rl0.foto){m.ruolo='f_fot';m.prezzo=0}else if(!fo&&rl0.foto){m.ruolo=r0.id;m.prezzo=r0.d}
       $('f-prezzo').value=m.prezzo;if(fo)m.giorni.forEach(function(g){g.notte=false;g.fest=false});md();rs();rc();var ok0=xopts(m.ruolo).map(function(o){return o.id});m.giorni.forEach(function(g){g.x=(g.x||[]).filter(function(x){return ok0.indexOf(x.t)>=0});autoOT(g)});rg();upd();return}if(t.name==='tipo'){m.tipo=t.value;rs()}else if(t.id==='f-magg')m.magg=t.checked;else if(t.name==='turno'){m.turno=t.value;autoAll()}else if(t.name==='stato'){m.stato=t.value;if(m.stato==='pa'&&!$('f-dpag').value)$('f-dpag').value=today();if(m.stato!=='da'&&m.tipo!=='s'&&!$('f-dem').value)$('f-dem').value=today()}
-    else if(t.id==='f-ruolo'){m.ruolo=t.value;var rl=role(m.ruolo);if(m.ruolo!=='altro'&&!rl.foto){m.prezzo=rl.d;$('f-prezzo').value=rl.d}
+    else if(t.id==='f-ruolo'){m.ruolo=t.value;var rl=role(m.ruolo);if(m.ruolo!=='altro'&&!rl.foto&&!rl.man){m.prezzo=rl.d;$('f-prezzo').value=rl.d}
       var ok=xopts(m.ruolo).map(function(o){return o.id});m.giorni.forEach(function(g){g.x=(g.x||[]).filter(function(x){return ok.indexOf(x.t)>=0});autoOT(g)});rg()}
     else if(d.k==='notte'||d.k==='fest'){m.giorni[+d.i][d.k]=t.checked;if(autoOT(m.giorni[+d.i]))rg()}
     else if(d.k==='tm'){var gg=m.giorni[+d.i];gg.t=gg.t||{};gg.t[d.q]=t.value;if(autoOT(gg))rg()}
@@ -1181,7 +1185,7 @@ async function jobPDF(j,msg){
   var foot=[[{content:'Giornate: '+gs.length,colSpan:3},fmt(r.ore),pe(r.bd+r.bn+r.fest),pe(r.ex),pe(r.sub)]];
   if(r.mag)foot.push([{content:'Maggiorazione '+fmt(r.mp)+'%',colSpan:6},pe(r.mag)]);
   foot.push([{content:'TOTALE',colSpan:6},pe(r.imp)]);
-  if(r.ap&&S.cfg.subApmal){foot.push([{content:'Trattenuta APMAL '+String(S.cfg.apmal).replace('.',',')+'%',colSpan:6},'- '+pe(r.ap)]);foot.push([{content:'TOTALE NETTO',colSpan:6},pe(r.tot)])}
+  if(r.ap&&S.cfg.subApmal){foot.push([{content:'Trattenuta collocamento '+String(S.cfg.apmal).replace('.',',')+'%',colSpan:6},'- '+pe(r.ap)]);foot.push([{content:'TOTALE NETTO',colSpan:6},pe(r.tot)])}
   doc.autoTable(Object.assign({},TS,{startY:doc.lastAutoTable.finalY+6,head:[['Data','Turno e orari','Straordinari','Ore','Giornata','Straord.','Totale']],body:body,foot:foot,showFoot:'lastPage',
     columnStyles:{3:{halign:'right'},4:{halign:'right'},5:{halign:'right'},6:{halign:'right',fontStyle:'bold'}}}));
   var name='lavoro-'+(safe(j.cliente)||'cliente')+(safe(j.prod)?'-'+safe(j.prod):'')+'-'+(days(j)[0]||today())+'.pdf';
@@ -1308,8 +1312,8 @@ function report(){
     var h='<h2>Riepilogo lavori'+(F.cli?' · '+esc(F.cli):'')+'</h2><div class="dm">'+L.length+(L.length===1?' lavoro':' lavori')+' · preparato il '+dt(today())+'</div><table><thead><tr><th>Periodo</th>'+(showCli?'<th>Cliente</th>':'')+'<th>Produzione</th><th class="n">Gg</th><th class="n">Ore</th><th>Stato</th><th class="n">Totale</th></tr></thead><tbody>'
      +L.map(function(j){return '<tr><td>'+period(j)+'</td>'+(showCli?'<td>'+esc(j.cliente)+'</td>':'')+'<td>'+esc(j.prod)+'<div style="color:#6b7280;font-size:12px">'+tname(j.tipo)+'</div></td><td class="n">'+days(j).length+'</td><td class="n">'+fmt(calc(j).ore)+'</td><td>'+stTxt(j)+'</td><td class="n">'+eur(tot(j))+'</td></tr>'}).join('');
     var cs=showCli?6:5;
-    h+='</tbody><tfoot>'+groups().map(function(g){return '<tr><td colspan="'+(cs-3)+'" style="font-weight:600">Totale '+g.n.replace('Lavori ','')+(g.T.ap?' <span style="font-weight:400;color:#6b7280">(trattenuta APMAL '+eur(g.T.ap)+' già sottratta)</span>':'')+'</td><td class="n" style="font-weight:600">'+g.T.gg+'</td><td class="n" style="font-weight:600">'+fmt(g.T.ore)+'</td><td></td><td class="n" style="font-weight:600">'+eur(g.T.tot)+'</td></tr>'}).join('')+'<tr class="gt"><td colspan="'+(cs-3)+'">Totale generale</td><td class="n">'+T.gg+'</td><td class="n">'+fmt(T.ore)+'</td><td></td><td class="n">'+eur(T.tot)+'</td></tr>';
-    if(T.ap)h+='<tr><td colspan="'+cs+'" style="font-weight:400">Trattenuta APMAL già sottratta</td><td class="n" style="font-weight:400">− '+eur(T.ap)+'</td></tr>';
+    h+='</tbody><tfoot>'+groups().map(function(g){return '<tr><td colspan="'+(cs-3)+'" style="font-weight:600">Totale '+g.n.replace('Lavori ','')+(g.T.ap?' <span style="font-weight:400;color:#6b7280">(trattenuta collocamento '+eur(g.T.ap)+' già sottratta)</span>':'')+'</td><td class="n" style="font-weight:600">'+g.T.gg+'</td><td class="n" style="font-weight:600">'+fmt(g.T.ore)+'</td><td></td><td class="n" style="font-weight:600">'+eur(g.T.tot)+'</td></tr>'}).join('')+'<tr class="gt"><td colspan="'+(cs-3)+'">Totale generale</td><td class="n">'+T.gg+'</td><td class="n">'+fmt(T.ore)+'</td><td></td><td class="n">'+eur(T.tot)+'</td></tr>';
+    if(T.ap)h+='<tr><td colspan="'+cs+'" style="font-weight:400">Trattenuta collocamento già sottratta</td><td class="n" style="font-weight:400">− '+eur(T.ap)+'</td></tr>';
     h+='<tr><td colspan="'+cs+'" style="font-weight:400">Da emettere '+eur(T.st.da)+' · Da pagare '+eur(T.st.fa)+' · Pagati '+eur(T.st.pa)+'</td><td></td></tr></tfoot></table>';
     $('r-doc').innerHTML=h}
   draw();
@@ -1320,7 +1324,7 @@ function report(){
     if((i==='r-pdf'||i==='r-csv')&&!L.length){msg('Non c’è niente da esportare con questi filtri.');return}
     if(i==='r-csv'){
       var c=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'},n=function(v){return (Math.round(v*100)/100).toFixed(2).replace('.',',')};
-      var R=[['Periodo','Cliente','Produzione','Ruolo','Tipo','Giornate','Ore','Totale','Trattenuta APMAL','Totale netto','Stato','N. fattura','Pagato il'].map(c).join(';')];
+      var R=[['Periodo','Cliente','Produzione','Ruolo','Tipo','Giornate','Ore','Totale','Trattenuta collocamento','Totale netto','Stato','N. fattura','Pagato il'].map(c).join(';')];
       L.forEach(function(j){var r=calc(j);R.push([period(j),j.cliente,j.prod,rname(j.ruolo),tname(j.tipo),days(j).length,fmt(r.ore),n(r.imp),n((S.cfg.subApmal&&j.tipo==='c')?r.ap:0),n(tot(j)),stTxt(j),j.nfatt,dt(j.dpag)].map(c).join(';'))});
       R.push('');groups().forEach(function(g){R.push(['Totale '+g.n.replace('Lavori ',''),'','','','',g.T.gg,fmt(g.T.ore),'',n(g.T.ap),n(g.T.tot),'','',''].map(c).join(';'))});
       R.push(['Totale generale','','','','',T.gg,fmt(T.ore),n(T.imp),n(T.ap),n(T.tot),'','',''].map(c).join(';'));
@@ -1332,9 +1336,9 @@ function report(){
       pdfHead(doc,'Riepilogo lavori'+(F.cli?' - '+F.cli:''),L.length+(L.length===1?' lavoro':' lavori')+' · preparato il '+dt(today()));
       var w=showCli?7:6,body=[];
       L.forEach(function(j){var r=calc(j),row=[period(j)];if(showCli)row.push(j.cliente||'');body.push(row.concat([(j.prod||'')+'\n'+tname(j.tipo),String(days(j).length),fmt(r.ore),stTxt(j),pe(tot(j))]))});
-      var foot=groups().map(function(g){return [{content:'Totale '+g.n.replace('Lavori ','')+(g.T.ap?' (trattenuta APMAL '+pe(g.T.ap)+' già sottratta)':''),colSpan:w-4,styles:{fontStyle:'normal'}},{content:String(g.T.gg),styles:{fontStyle:'normal'}},{content:fmt(g.T.ore),styles:{fontStyle:'normal'}},'',pe(g.T.tot)]});
+      var foot=groups().map(function(g){return [{content:'Totale '+g.n.replace('Lavori ','')+(g.T.ap?' (trattenuta collocamento '+pe(g.T.ap)+' già sottratta)':''),colSpan:w-4,styles:{fontStyle:'normal'}},{content:String(g.T.gg),styles:{fontStyle:'normal'}},{content:fmt(g.T.ore),styles:{fontStyle:'normal'}},'',pe(g.T.tot)]});
       foot.push([{content:'Totale generale',colSpan:w-4},String(T.gg),fmt(T.ore),'',pe(T.tot)]);
-      if(T.ap)foot.push([{content:'Trattenuta APMAL già sottratta',colSpan:w-1},'- '+pe(T.ap)]);
+      if(T.ap)foot.push([{content:'Trattenuta collocamento già sottratta',colSpan:w-1},'- '+pe(T.ap)]);
       foot.push([{content:'Da emettere '+pe(T.st.da)+'   Da pagare '+pe(T.st.fa)+'   Pagati '+pe(T.st.pa),colSpan:w}]);
       var head=['Periodo'];if(showCli)head.push('Cliente');head=head.concat(['Produzione','Gg','Ore','Stato','Totale']);
       var cs={};cs[w-4]={halign:'right'};cs[w-3]={halign:'right'};cs[w-1]={halign:'right',fontStyle:'bold'};
@@ -1345,10 +1349,10 @@ function report(){
 
 function settings(){
   open('<h2 style="margin:0;font-size:19px">Impostazioni</h2>'
-   +'<div class="sec"><h3>Trattenuta APMAL</h3><label style="margin-top:0">Percentuale (%)</label><input id="c-ap" type="number" step="0.01" inputmode="decimal" value="'+S.cfg.apmal+'"><label class="chk"><input type="checkbox" id="c-add"'+(S.cfg.subApmal?' checked':'')+'> Sottrai la trattenuta APMAL dal totale (solo con collocamento)</label></div>'
-   +'<div class="sec"><h3>Ruolo predefinito</h3><div class="mu">Viene proposto a ogni nuovo lavoro, con il suo prezzo giornata.</div>'+roleSelect('c-ruolo',S.cfg.ruolo)+'</div>'
+   +'<div class="sec"><h3>Trattenuta collocamento</h3><label style="margin-top:0">Percentuale (%)</label><input id="c-ap" type="number" step="0.01" inputmode="decimal" value="'+S.cfg.apmal+'"><label class="chk"><input type="checkbox" id="c-add"'+(S.cfg.subApmal?' checked':'')+'> Sottrai la trattenuta dal totale (solo con collocamento)</label></div>'
+   +'<div class="sec"><h3>Ruolo predefinito</h3><div class="mu">Viene proposto a ogni nuovo lavoro, con il suo prezzo giornata.</div>'+roleSelect('c-ruolo',S.cfg.ruolo,0,1)+'</div>'
    +'<div class="sec"><h3>Ruolo “Altro”</h3><label style="margin-top:0">Prezzo giornata (€)</label><input id="c-pg" type="number" step="0.01" inputmode="decimal" value="'+(S.cfg.pg||'')+'"><label>Straordinario semplice (€/ora)</label><input id="c-os" type="number" step="0.01" inputmode="decimal" value="'+(S.cfg.os||'')+'"><div class="mu" style="margin-top:4px">Usati solo quando scegli “Altro (prezzo a mano)” come ruolo.</div></div>'
-   +'<div class="sec"><h3>Voci extra personali</h3><div class="mu">Si aggiungono agli straordinari della tabella nel menu di ogni giornata.</div><div id="otl"></div><button type="button" class="addb" id="addot">+ Aggiungi voce</button></div>'
+   +'<div class="sec"><h3>Voci extra personali</h3><div class="mu">Si aggiungono agli straordinari nel menu di ogni giornata.</div><div id="otl"></div><button type="button" class="addb" id="addot">+ Aggiungi voce</button></div>'
    +'<div class="sec"><h3>Lavori di esempio</h3><div class="mu">Lavori inventati per provare l’app.</div><div class="btns" style="margin-top:8px"><button class="btn" id="dm-out">Togli esempi</button><button class="btn" id="dm-in">Rimetti esempi</button></div></div>'
    +'<div class="sec"><h3>Sincronizzazione</h3><div class="mu" id="syncst"></div></div>'
    +'<div class="sec"><h3>Copia di sicurezza</h3><div class="mu">Salva un file con tutti i tuoi lavori e le impostazioni. Con Carica file li rimetti, anche su un altro telefono.</div><div class="mu" id="bkl" style="margin-top:4px;font-weight:700"></div><div class="btns" style="margin-top:8px"><button class="btn" id="b-exp">Salva file</button><button class="btn" id="b-imp">Carica file</button></div><input type="file" id="b-file" accept=".json,application/json" style="display:none"><div class="mu" style="margin-top:10px">Oppure copia questo testo e conservalo. Per ripristinare, incollalo qui e tocca Ripristina.</div><textarea id="c-bk" style="min-height:100px;margin-top:6px"></textarea><div class="btns" style="margin-top:8px"><button class="btn" id="b-copy">Copia</button><button class="btn" id="b-rest">Ripristina</button></div><div class="mu" id="msg" style="margin-top:6px"></div></div>'

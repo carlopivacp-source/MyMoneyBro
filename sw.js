@@ -1,5 +1,5 @@
 // MyMoneyBro: funziona anche senza rete e si aggiorna da solo
-var VER='20261212184013',CACHE='mmb-'+VER;
+var VER='20261222025827',CACHE='mmb-'+VER;
 var CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','jspdf.umd.min.js','jspdf.plugin.autotable.min.js'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(CORE.map(function(u){return new Request(u,{cache:'reload'})}))}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf('mmb-')===0&&k!==CACHE}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
