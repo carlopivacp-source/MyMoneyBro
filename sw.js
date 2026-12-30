@@ -1,6 +1,6 @@
 // MyMoneyBro: funziona anche senza rete e si aggiorna da solo
-var VER='20261223120759',PRE='mmb-',CACHE=PRE+VER;
-var CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','jspdf.umd.min.js','jspdf.plugin.autotable.min.js','fb-app.js','fb-auth.js','fb-store.js'];
+var VER='20261230163100',PRE='mmb-',CACHE=PRE+VER;
+var CORE=['./','index.html','manifest.webmanifest','manifest-tablet.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png','jspdf.umd.min.js','jspdf.plugin.autotable.min.js','fb-app.js','fb-auth.js','fb-store.js'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(CORE.map(function(u){return new Request(u,{cache:'reload'})}))}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k.indexOf(PRE)===0&&k!==CACHE}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener('fetch',function(e){var r=e.request;if(r.method!=='GET')return;var u=new URL(r.url);
