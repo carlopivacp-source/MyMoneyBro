@@ -731,6 +731,57 @@ body.mon .grphw{position:sticky;top:var(--mh,0px)}body.mon .hmon{position:sticky
 .cat #list .tdw .swr.swr{margin-top:0}
 @keyframes crun{0%{transform:translateX(0)}100%{transform:translateX(-40px)}}
 </style>
+<style id="tablet">
+/* iPad e tablet: solo impaginazione, uguale nei due temi. Sul telefono questo blocco non fa niente.
+   Verticale: barra a sinistra, pagine come finestre. Orizzontale: lavori a sinistra, calendario o pagina aperta a destra. */
+#tnav{display:none}
+@media (min-width:700px) and (min-height:600px){
+:root{--rail:calc(92px + env(safe-area-inset-left,0px));--dock:0px}
+body{max-width:none;padding:14px 26px 40px calc(var(--rail) + 26px)!important}
+h1 .hmb,body>.fabs{display:none}
+#tnav{display:flex;flex-direction:column;gap:4px;position:fixed;left:0;top:0;bottom:0;width:var(--rail);z-index:11;overflow-y:auto;scrollbar-width:none;padding:calc(14px + env(safe-area-inset-top,0px)) 8px calc(12px + env(safe-area-inset-bottom,0px)) calc(8px + env(safe-area-inset-left,0px));background:var(--bg);border-right:1px solid var(--tb)}
+#tnav::-webkit-scrollbar{display:none}
+#tnav button{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 2px;border:0;border-radius:16px;background:none;color:var(--tx);font:inherit;font-size:12px;font-weight:800;line-height:1.1;cursor:pointer;position:relative}
+#tnav button:active{background:var(--card)}
+#tnav button svg{width:25px;height:25px;margin:0;display:block;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+#tnav .tn-add{min-height:70px;margin-bottom:8px;background:var(--grad);color:var(--gt,#fff);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#tnav .tn-add:active{background:var(--grad)}
+#tnav .tn-add svg{width:30px;height:30px;stroke-width:3}
+#tnav .tn-sp{flex:1 0 6px}
+#tnav .cmn{position:absolute;top:2px;right:12px;margin:0;min-width:20px;padding:1px 6px;font-size:12px}
+.cat #tnav [data-tn="d"]{display:none}
+.cat body::after{display:none}
+.cat .sum::before{right:4px}
+.sheet .ftitle.vti{padding-right:248px}
+.mini{left:var(--rail);right:var(--dock);max-width:none;padding-left:26px;padding-right:26px}
+.sum div{padding:14px 16px}
+.sum b{font-size:24px}
+/* schede intere affiancate; i mesi restano in alto mentre scorri */
+.grp:not(.gcp):not(.closed) .grpb{display:flex;flex-wrap:wrap;gap:0 12px}
+.grp:not(.gcp) .grpb>*{flex:0 0 100%}
+.grp:not(.gcp) .grpb>.swr{flex:0 0 calc(50% - 6px)}
+.grp:not(.gcp) .grpb>.swr>.item{height:100%}
+.sheet{max-width:700px;padding-left:20px;padding-right:20px}
+.ftitle{margin-left:-20px;margin-right:-20px;padding-left:20px}
+#calgrid .cd{min-height:88px}
+.gst{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (min-width:1000px) and (min-height:600px) and (orientation:landscape){
+:root{--dock:clamp(450px,45vw,620px)}
+body{padding-right:calc(var(--dock) + 18px)!important;padding-left:calc(var(--rail) + 18px)!important}
+.mini{padding-left:18px;padding-right:18px}
+.sum div{padding:12px 12px}
+.sum b{font-size:21px}
+.grp:not(.gcp) .grpb>.swr{flex:0 0 100%}
+.ov,.ov.on{display:flex;left:auto;width:var(--dock);background:none;z-index:8;align-items:stretch;padding:calc(14px + env(safe-area-inset-top,0px)) calc(14px + env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) 0}
+.sheet{max-width:none;height:100%;box-shadow:0 6px 24px rgba(0,0,0,.28)}
+.sheet .grab,.sheet.idle .shd{display:none}
+.sheet .ftitle{padding-top:18px}
+}
+@media (min-width:1300px) and (min-height:600px) and (orientation:landscape){
+#calgrid .cd{min-height:98px}
+}
+</style>
 <style id="grafite">
 /* tema Normale in grafite, coordinato con la nuova icona (22/12).
    Restano a colori solo le cose che indicano qualcosa: arancione da emettere, rosso da pagare, verde pagati,
@@ -769,7 +820,8 @@ body.mon .grphw{position:sticky;top:var(--mh,0px)}body.mon .hmon{position:sticky
 @media (prefers-color-scheme:light){:root:root:root:root:not(.cat):not([data-theme="dark"]) .sheet .sec.sec{background:var(--t1)}
 :root:not(.cat):not([data-theme="dark"]) :is(.chip.on,.fdm button.on,.rds.h label.rd.rd:has(input:checked),.mtabs button.on){outline:2px solid #454a53;outline-offset:-2px}}
 </style>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" id="mf" href="manifest.webmanifest">
+<script>if(Math.min(screen.width,screen.height)>=700)document.getElementById('mf').href='manifest-tablet.webmanifest'</script>
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -787,6 +839,7 @@ body.mon .grphw{position:sticky;top:var(--mh,0px)}body.mon .hmon{position:sticky
 <div class="mini" id="mini" aria-hidden="true"></div>
 <div id="list"></div>
 <div class="fabs"><button class="fab fabc fabs2" id="srch" aria-label="Cerca"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button><button class="fab fabc fabl" id="mls" aria-label="Riepilogo lavori"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.6" fill="#fff" stroke="none"/><circle cx="4.5" cy="12" r="1.6" fill="#fff" stroke="none"/><circle cx="4.5" cy="18" r="1.6" fill="#fff" stroke="none"/></svg></button><button class="fab fabc" id="cal" aria-label="Calendario"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M8 3v4M16 3v4M3.5 10h17"/><circle cx="8.5" cy="14.5" r="1.1" fill="#fff" stroke="none"/><circle cx="12" cy="14.5" r="1.1" fill="#fff" stroke="none"/><circle cx="15.5" cy="14.5" r="1.1" fill="#fff" stroke="none"/></svg></button><button class="fab" id="add" aria-label="Nuovo lavoro">+</button></div>
+<nav id="tnav" aria-label="Menu"><button type="button" data-tn="a" class="tn-add" aria-label="Nuovo lavoro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Nuovo</span></button><button type="button" data-tn="c"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg><span>Calendario</span></button><button type="button" data-tn="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><span>Cerca</span></button><button type="button" data-tn="l" aria-label="Riepilogo lavori"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg><span>Lavori</span></button><button type="button" data-tn="g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg><span>Statistiche</span></button><button type="button" data-tn="r"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h8l4.5 4.5v12.5H6zM14 3.5V8h4.5M9 12.5h6M9 16.500h6"/></svg><span>Riepilogo</span></button><span class="tn-sp"></span><button type="button" data-tn="p"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg><span>Profilo</span></button><button type="button" data-tn="s"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.7"/><circle cx="8" cy="17" r="2.7"/></svg><span>Impostazioni</span></button><button type="button" data-tn="d" aria-label="Modalità chiara o scura"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg><span>Chiaro o scuro</span></button></nav>
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
 
 <script>
@@ -918,7 +971,7 @@ function applyCloud(docs){
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   LAST=keyMap();CL.ready=true;var mx=migX();if(purgeDemo()||mx)save();render();flush();wzGo()}
 function startSync(){
-  if(!window.claude||!claude.use){setSt('I tuoi dati sono salvati solo su questo telefono. Ogni tanto salva una copia di sicurezza qui sotto.');wzLoc();return}
+  if(!window.claude||!claude.use){setSt('I tuoi dati sono salvati solo su questo dispositivo. Ogni tanto salva una copia di sicurezza qui sotto.');wzLoc();return}
   Promise.all([claude.use('user'),claude.use('db')]).then(function(r){
     var u=r[0],db=r[1];
     if(!u||!db){setSt('Sincronizzazione non disponibile: accedi a claude.ai. Intanto i dati restano su questo dispositivo.');wzLoc();return}
@@ -1006,7 +1059,7 @@ function render(){
   function grp(id,title,arr){var cl=!!GRP[id],cp=!GRP[id+'x'],hb='<button type="button" class="grph" data-grp="'+id+'"><span>'+title+' <small>'+arr.length+'</small></span><i></i></button>';
     return '<div class="grp'+(cl?' closed':'')+(cp?' gcp':'')+'">'+'<div class="grphw">'+hb+'<button type="button" class="gexp" data-exp="'+id+'">'+(cp?'Espandi':'Compatta')+'</button></div>'+'<div class="grpb">'+(arr.length?(function(){var MN=['Gennaio','Febbraio','Marzo','Aprile','Maggio','Giugno','Luglio','Agosto','Settembre','Ottobre','Novembre','Dicembre'],pm=null;return arr.map(function(j){var d=days(j),k=d[0]||'',mk=k.slice(0,7),h='';if(mk!==pm){pm=mk;h='<div class="hmon">'+(mk?MN[+mk.slice(5,7)-1]+' '+mk.slice(0,4):'Senza data')+'</div>'}var tb=todayBox(j);return h+(tb?'<div class="tdw'+(tdLock(j)?'':' tdd')+'">'+(cp?swR(j):card(j))+tb+'</div>':(cp?swR(j):card(j)))}).join('')})():'<div class="mu" style="padding:6px 4px 10px">Nessun lavoro.</div>')+'</div></div>'}
   $('list').innerHTML=L.length?(FU.length?grp('fu','Programmati',FU):'')+grp('dn','Lavori fatti',DN):'<div class="empty">Ancora nessun lavoro qui.<br>Tocca “+ Nuovo lavoro” per aggiungere il primo.</div>';
-  fit();miniUp();stickVars();
+  fit();miniUp();stickVars();if(TBQ)dockHome();
 }
 function stickVars(){try{document.documentElement.style.setProperty('--mh',$('mini').offsetHeight+'px');var gw=document.querySelector('.grphw');if(gw)document.documentElement.style.setProperty('--gh',gw.offsetHeight+'px');var sh=$('sheet'),ft=sh.querySelector('.ftitle'),mt=sh.querySelector('.mtabs');sh.style.setProperty('--fth',(ft?ft.offsetHeight-16:0)+'px');sh.style.setProperty('--tbh',(mt?mt.offsetHeight+8:0)+'px')}catch(e){}}
 addEventListener('resize',stickVars);
@@ -1015,7 +1068,7 @@ addEventListener('resize',fit);
 function miniUp(){var m=$('mini'),r=$('sum').getBoundingClientRect();var on=r.bottom<0;if(on!==m.classList.contains('on')){m.classList.toggle('on',on);document.body.classList.toggle('mon',on);if(on)fit()}}
 addEventListener('scroll',miniUp,{passive:true});
 var FD=false;
-function open(h,op){op=op||{};var sh=$('sheet');sh.classList.remove('mlsh');sh.onclick=sh.oninput=sh.onchange=null;var hasOk=h.indexOf('id="ok"')>=0;FD=false;
+function open(h,op){op=op||{};var sh=$('sheet');sh.classList.remove('mlsh','idle');sh.onclick=sh.oninput=sh.onchange=null;var hasOk=h.indexOf('id="ok"')>=0;FD=false;
   sh.innerHTML='<div class="grab"></div><div class="shd">'+(hasOk?'<button type="button" class="cs">Salva</button>':'')+(op.del?'<button type="button" class="cs cdl">Elimina</button>':'')+(op.edit?'<button type="button" class="cs ce">Modifica</button>':'')+'<button type="button" class="cx" aria-label="Chiudi">✕</button></div>'+h;sh.querySelector('.cx').addEventListener('click',function(e){e.stopPropagation();tryClose()});
   if(op.del)sh.querySelector('.cdl').addEventListener('click',function(e){e.stopPropagation();op.del()});
   if(op.edit)sh.querySelector('.ce').addEventListener('click',function(e){e.stopPropagation();op.edit()});
@@ -1079,13 +1132,13 @@ function tryClose(){
   var d=document.createElement('div');d.className='cf';d.innerHTML='<div class="cfb"><div class="cft">Hai delle modifiche non salvate</div><div class="mu" style="margin-top:4px">Vuoi salvarle prima di uscire?</div><div class="btns" style="flex-direction:column"><button type="button" class="btn p" data-a="s">Salva</button><button type="button" class="btn d" data-a="x">Esci senza salvare</button><button type="button" class="btn" data-a="c">Continua a modificare</button></div></div>';
   document.body.appendChild(d);
   d.onclick=function(e){var a=e.target.getAttribute('data-a');if(!a&&e.target!==d)return;d.remove();if(a==='s'){var b=$('ok');if(b)b.click()}else if(a==='x')close()}}
-function close(){FD=false;$('ov').classList.remove('on');setTimeout(wzTry,0);var sh=$('sheet');sh.style.transform='';sh.style.transition=''}
+function close(){FD=false;$('ov').classList.remove('on');setTimeout(function(){wzTry();dockHome()},0);var sh=$('sheet');sh.style.transform='';sh.style.transition=''}
 $('sheet').addEventListener('click',function(e){var h=e.target.closest('.sec > h3');if(h&&!e.target.closest('input,select,button,textarea')){h.parentNode.classList.toggle('closed');e.stopPropagation()}},true);
 $('sheet').addEventListener('input',function(){FD=true});$('sheet').addEventListener('change',function(){FD=true});
 $('sheet').addEventListener('click',function(e){if(e.target.closest('.addb:not(#pdf1),.x,[data-del],[data-rm]'))FD=true},true);
 // trascina in giù dalla cima del pannello per chiuderlo
 (function(){var sh=$('sheet'),y0=null,dy=0,drag=false;
-  sh.addEventListener('touchstart',function(e){if(e.touches.length!==1){y0=null;return}y0=sh.scrollTop<=0?e.touches[0].clientY:null;dy=0;drag=false},{passive:true});
+  sh.addEventListener('touchstart',function(e){if(e.touches.length!==1){y0=null;return}y0=!dock()&&sh.scrollTop<=0?e.touches[0].clientY:null;dy=0;drag=false},{passive:true});
   sh.addEventListener('touchmove',function(e){if(y0==null)return;dy=e.touches[0].clientY-y0;
     if(!drag){if(dy>6&&sh.scrollTop<=0)drag=true;else if(dy<0){y0=null;return}else return}
     if(e.cancelable)e.preventDefault();sh.style.transition='none';sh.style.transform='translateY('+Math.max(0,dy)+'px)'},{passive:false});
@@ -1660,6 +1713,8 @@ function cal(){
         var d='M'+x1+' '+y1+' Q'+mx+' '+my+' '+x2+' '+y2;
         [['5',col,''],['5','rgba(255,255,255,.45)','1.5 4'],['1.2','rgba(0,0,0,.25)','6 3']].forEach(function(st){var p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('fill','none');p.setAttribute('stroke',st[1]);p.setAttribute('stroke-width',st[0]);p.setAttribute('stroke-linecap','round');if(st[2])p.setAttribute('stroke-dasharray',st[2]);sv.appendChild(p)});
         [[x1,y1],[x2,y2]].forEach(function(pt){var c=document.createElementNS(NS,'circle');c.setAttribute('cx',pt[0]);c.setAttribute('cy',pt[1]);c.setAttribute('r','3.8');c.setAttribute('fill',col);c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','1.5');sk.appendChild(c)})}})})();
+  // calendario a riposo accanto ai lavori (iPad in orizzontale): non conta come pagina aperta
+  if(dock()){$('ov').classList.remove('on');$('sheet').classList.add('idle')}
   $('calsel').onchange=function(){CALM=this.value;cal()};
   (function(){var g=$('calgrid').parentNode,x0=null,y0=0;
     g.addEventListener('touchstart',function(e){if(e.touches.length!==1)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
@@ -1685,7 +1740,7 @@ function profile(){var P=S.cfg.prof||{},F=[['n','Nome'],['c','Cognome'],['piva',
   open('<h2 class="ftitle">Profilo</h2><div class="sec"><h3>I tuoi dati</h3>'+F.map(function(f,i){return '<label'+(i?'':' style="margin-top:0"')+' for="p-'+f[0]+'">'+f[1]+'</label><input id="p-'+f[0]+'" autocomplete="off" value="'+esc(P[f[0]]||'')+'"'+(f[0]==='em'?' type="email" inputmode="email"':f[0]==='tel'?' type="tel" inputmode="tel"':'')+'>'}).join('')+'</div><div class="btns"><button class="btn" id="x">Annulla</button><button class="btn p" id="ok">Salva</button></div>');
   $('sheet').onclick=function(e){var i=e.target.id;if(i==='x')close();else if(i==='ok'){var o={};F.forEach(function(f){var v=$('p-'+f[0]).value.trim();if(v)o[f[0]]=v});S.cfg.prof=o;save();close()}}}
 $('stat').onclick=stats;
-$('ov').onclick=function(e){if(e.target===this)close()};
+$('ov').onclick=function(e){if(e.target===this&&!dock())close()};
 // filtri della home: "Tutti" e un unico pulsante con menu a tendina
 function fdSet(on){var m=$('fdm'),b=$('fdb');if(m&&b){m.classList.toggle('op',on);b.setAttribute('aria-expanded',on)}}
 $('chips').onclick=function(e){if(e.target.closest('#fdb')){fdSet(!$('fdm').classList.contains('op'));return}var o=e.target.closest('[data-f]');if(o){filter=o.dataset.f;render()}};
@@ -1728,6 +1783,24 @@ load();purgeDemo();
 // ricalcolo importo e ore di tutti i lavori con le regole attuali
 S.jobs.forEach(function(j){var r=calc(j);j.importo=r.imp;j.ore=r.ore});save();
 render();
+// ---- iPad e tablet: barra a sinistra e, in orizzontale, pagina aperta sempre accanto ai lavori ----
+// Con lo schermo largo il pannello #ov resta fisso a destra. Senza niente di aperto mostra il calendario (classe "idle", #ov senza "on").
+var TBQ=matchMedia('(min-width:700px) and (min-height:600px)'),DKQ=matchMedia('(min-width:1000px) and (min-height:600px) and (orientation:landscape)');
+function dock(){return DKQ.matches}
+function dockHome(){if(!dock()||$('ov').classList.contains('on'))return;var y=$('sheet').scrollTop;cal();$('sheet').scrollTop=y}
+function tnBadge(){var b=$('tnk');if(!b)return;b.style.display=$('cmmn')?$('cmmn').style.display:'none';$('tnkn').textContent=$('cmn')?$('cmn').textContent:''}
+(function(){
+  $('tnav').onclick=function(e){var b=e.target.closest('[data-tn]');if(!b)return;var k=b.dataset.tn;
+    if(k==='a')$('add').click();else if(k==='c')$('cal').click();else if(k==='q')$('srch').click();else if(k==='l')$('mls').click();
+    else if(k==='g')stats();else if(k==='d')$('thsw').click();else{var m=document.querySelector('#drw [data-mn="'+k+'"]');if(m)m.click()}};
+  // con un modulo aperto a destra non si perde quello che hai scritto: prima chiede
+  document.addEventListener('click',function(e){if(!dock()||!FD||!$('ok')||!$('ov').classList.contains('on')||e.target.closest('#ov,.cf,.gate,[data-tn="d"],.drw')||!e.target.closest('button,.item,select,input'))return;
+    e.preventDefault();e.stopPropagation();if(!document.querySelector('.cf'))tryClose()},true);
+  function chg(){var on=$('ov').classList.contains('on');if(dock())dockHome();else if(!on){$('sheet').classList.remove('idle');$('sheet').innerHTML=''}stickVars();miniUp();fit()}
+  if(DKQ.addEventListener)DKQ.addEventListener('change',chg);else DKQ.addListener(chg);
+  // il filo di lana del calendario segue le caselle quando cambia la larghezza
+  var w=innerWidth;addEventListener('resize',function(){if(innerWidth===w)return;w=innerWidth;if(TBQ.matches&&$('calgrid')&&(dock()||$('ov').classList.contains('on')))cal()});
+  tnBadge();dockHome()})();
 startSync();
 (function tick(){var n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,1,0);setTimeout(function(){render();tick()},m-n)})();
 var lastDay=today();document.addEventListener('visibilitychange',function(){if(!document.hidden&&today()!==lastDay){lastDay=today();render()}});
